@@ -1,0 +1,93 @@
+{
+ "v": "v11",
+ "atlases": {
+  "hero": "hero.json",
+  "heroK": "heroK.json",
+  "enA": "enA.json",
+  "enB": "enB.json",
+  "enF": "enF.json",
+  "enD": "enD.json",
+  "enC": "enC.json",
+  "boss": "boss.json",
+  "sfx": "sfx.json",
+  "props": "props.json",
+  "icons": "icons.json",
+  "fx": "fx.json"
+ },
+ "bgs": {
+  "bg_favela": {
+   "image": "bg_favela.webp",
+   "floor": 0.846
+  },
+  "bg_stairs": {
+   "image": "bg_stairs.webp",
+   "tall": true
+  },
+  "bg_rooftops": {
+   "image": "bg_rooftops.webp",
+   "floor": 0.846
+  },
+  "bg_carnival": {
+   "image": "bg_carnival.webp",
+   "floor": 0.846
+  },
+  "bg_boss": {
+   "image": "bg_boss.webp",
+   "floor": 0.846
+  }
+ },
+ "images": {
+  "cover": "img_cover.webp",
+  "room": "img_room.webp",
+  "logo": "img_logo.webp",
+  "paperHero": "img_paperHero.webp",
+  "boss": "img_boss.webp",
+  "coverVideo": "cover_loop.mp4",
+  "ending1": "ending1.mp4"
+ },
+ "voice": {
+  "cap_call": "voice/cap_call.mp3",
+  "cap_charge": "voice/cap_charge.mp3",
+  "cap_hurt": "voice/cap_hurt.mp3",
+  "cap_intro": "voice/cap_intro.mp3",
+  "cap_lose": "voice/cap_lose.mp3",
+  "cap_shield": "voice/cap_shield.mp3",
+  "capy_squeak": "voice/capy_squeak.mp3",
+  "cat_boring": "voice/cat_boring.mp3",
+  "cat_combo": "voice/cat_combo.mp3",
+  "cat_go": "voice/cat_go.mp3",
+  "cat_hurt": "voice/cat_hurt.mp3",
+  "cat_is_all": "voice/cat_is_all.mp3",
+  "cat_ko": "voice/cat_ko.mp3",
+  "cat_kratos": "voice/cat_kratos.mp3",
+  "cat_meow": "voice/cat_meow.mp3",
+  "cat_next": "voice/cat_next.mp3",
+  "cat_shield": "voice/cat_shield.mp3",
+  "cat_slip": "voice/cat_slip.mp3",
+  "cat_start": "voice/cat_start.mp3",
+  "cat_super1": "voice/cat_super1.mp3",
+  "cat_super2": "voice/cat_super2.mp3",
+  "cat_super3": "voice/cat_super3.mp3",
+  "cat_take": "voice/cat_take.mp3",
+  "cat_win": "voice/cat_win.mp3",
+  "cat_yum": "voice/cat_yum.mp3",
+  "fan_goal": "voice/fan_goal.mp3"
+ },
+ "music": {
+  "menu": "music/g2.mp3",
+  "level": "music/m4.mp3",
+  "boss": "music/b3.mp3"
+ },
+ "kfx": {
+  "back": "kfx/back.mp3",
+  "cross": "kfx/cross.mp3",
+  "hook": "kfx/hook.mp3",
+  "jab": "kfx/jab.mp3",
+  "kick": "kfx/kick.mp3",
+  "knee": "kfx/knee.mp3",
+  "lowP": "kfx/lowP.mp3",
+  "round": "kfx/round.mp3",
+  "step": "kfx/step.mp3",
+  "upper": "kfx/upper.mp3"
+ }
+}

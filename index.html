@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#121014">
+<title>HERO BREAKER — комикс-битемап</title>
+<style>
+  @font-face { font-family: 'HB'; src: url('fonts/RussoOne-Regular.ttf'); font-display: block; }
+  @font-face { font-family: 'HBR'; src: url('fonts/Rubik[wght].ttf'); font-weight: 300 900; font-display: block; }
+  @font-face { font-family: 'HBR'; src: url('fonts/Rubik-Italic[wght].ttf'); font-weight: 300 900; font-style: italic; font-display: block; }
+  :root { --ink: #0d0b10; --paper: #f3ecdc; --yel: #ffe14d; --pink: #ff2e7e; --cyan: #34e3ff; --u: min(1vw, 1.778vh); }
+  html, body { margin: 0; height: 100%; background: #121014; overflow: hidden; touch-action: none; color: #fff;
+               -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; font-family: 'HBR', system-ui, sans-serif; }
+  canvas#c { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100%; }
+  #rot { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; text-align: center;
+         color: #fff; background: #121014; font: 700 22px 'HB', sans-serif; z-index: 99; padding: 24px; }
+  @media (orientation: portrait) and (max-width: 900px) { #rot { display: flex; } }
+
+  /* ---------- общие экраны ---------- */
+  .scr { position: fixed; inset: 0; display: none; overflow: hidden; z-index: 10; }
+  .scr.on { display: block; }
+  .stage { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 100); height: calc(var(--u) * 56.25); transform: translate(-50%, -50%); }
+  .btn { font-family: 'HB', sans-serif; color: var(--ink); background: #fff; border: calc(var(--u) * .32) solid var(--ink);
+         box-shadow: calc(var(--u) * .45) calc(var(--u) * .45) 0 var(--ink); cursor: pointer; display: flex; align-items: center; gap: calc(var(--u) * 1);
+         padding: calc(var(--u) * .9) calc(var(--u) * 1.6); font-size: calc(var(--u) * 2.3); transform: skew(-6deg); transition: transform .08s; text-transform: uppercase; }
+  .btn:active, .btn.press { transform: skew(-6deg) translate(calc(var(--u) * .3), calc(var(--u) * .3)); box-shadow: calc(var(--u) * .15) calc(var(--u) * .15) 0 var(--ink); }
+  .btn.big { background: var(--yel); font-size: calc(var(--u) * 3); padding: calc(var(--u) * 1.1) calc(var(--u) * 2); }
+  .btn.pink { background: var(--pink); color: #fff; }
+  .btn.dis { opacity: .45; pointer-events: none; }
+  .btn .ic { font-size: 1.1em; }
+  .cap { font-family: 'HB', sans-serif; background: var(--yel); color: var(--ink); border: calc(var(--u) * .28) solid var(--ink); padding: calc(var(--u) * .5) calc(var(--u) * 1.1);
+         font-size: calc(var(--u) * 1.7); display: inline-block; text-transform: uppercase; }
+  .balloon { position: absolute; background: #fff; color: var(--ink); border: calc(var(--u) * .3) solid var(--ink); border-radius: 50%; font-family: 'HB', sans-serif;
+             padding: calc(var(--u) * 1.4) calc(var(--u) * 2.2); font-size: calc(var(--u) * 1.9); text-align: center; }
+  .halftone { background-image: radial-gradient(rgba(0,0,0,.18) 22%, transparent 24%); background-size: calc(var(--u) * .9) calc(var(--u) * .9); }
+
+  /* ---------- меню ---------- */
+  #menu .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #menu .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,8,14,.78) 0%, rgba(10,8,14,.45) 34%, rgba(10,8,14,0) 52%); }
+  #menu .col { position: absolute; left: calc(var(--u) * 3.5); top: calc(var(--u) * 2); width: calc(var(--u) * 31); display: flex; flex-direction: column; gap: calc(var(--u) * 1); }
+  #menu .logo { width: calc(var(--u) * 26); align-self: flex-start; filter: drop-shadow(0 calc(var(--u) * .5) 0 rgba(0,0,0,.6)); }
+  #menu .logotxt { font-family: 'HB'; font-size: calc(var(--u) * 6.2); line-height: .88; color: #fff; text-shadow: calc(var(--u) * .4) calc(var(--u) * .4) 0 var(--ink); }
+  #menu .logotxt b { color: var(--pink); display: block; }
+  #menu .logotxt small { display: block; font-size: calc(var(--u) * 1.6); background: var(--ink); color: #fff; padding: calc(var(--u) * .3) calc(var(--u) * .8); margin-top: calc(var(--u) * .6); width: max-content; }
+  #menu .sub { display: flex; gap: calc(var(--u) * 1.2); }
+  #menu .sub .btn { flex: 1; font-size: calc(var(--u) * 1.9); justify-content: center; }
+  #menu .say { right: calc(var(--u) * 26); top: calc(var(--u) * 9); opacity: 0; transition: opacity .4s; }
+  #menu .say.on { opacity: 1; }
+  #menu .corner { position: absolute; right: calc(var(--u) * 2); bottom: calc(var(--u) * 2); display: flex; gap: calc(var(--u) * 1); }
+  #menu .corner .btn { font-size: calc(var(--u) * 2.4); padding: calc(var(--u) * .7) calc(var(--u) * 1.1); }
+  #menu .ver { position: absolute; left: calc(var(--u) * 1.2); bottom: calc(var(--u) * .8); font-size: calc(var(--u) * 1); opacity: .5; }
+
+  /* ---------- гардероб ---------- */
+  #gear .room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.9) brightness(.78); }
+  #gear canvas { position: absolute; left: calc(var(--u) * 3); bottom: calc(var(--u) * 2); width: calc(var(--u) * 34); height: calc(var(--u) * 50); }
+  #gear .title { position: absolute; left: calc(var(--u) * 3); top: calc(var(--u) * 2.2); }
+  #gear .panel { position: absolute; right: calc(var(--u) * 3); top: calc(var(--u) * 3); width: calc(var(--u) * 56); background: var(--paper); color: var(--ink);
+                 border: calc(var(--u) * .4) solid var(--ink); box-shadow: calc(var(--u) * .8) calc(var(--u) * .8) 0 var(--ink); padding: calc(var(--u) * 1.6); }
+  #gear h3 { font-family: 'HB'; margin: 0 0 calc(var(--u) * .7); font-size: calc(var(--u) * 2.1); text-transform: uppercase; display: flex; justify-content: space-between; }
+  #gear h3 span { font-family: 'HBR'; font-size: calc(var(--u) * 1.3); font-weight: 600; opacity: .7; text-transform: none; }
+  #gear .slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(var(--u) * .9); margin-bottom: calc(var(--u) * 1.4); }
+  #gear .slot { aspect-ratio: 1; background: #fff; border: calc(var(--u) * .3) solid var(--ink); position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  #gear .slot canvas { position: static; width: 88%; height: 88%; }
+  #gear .slot.lock { background: #2a2433; cursor: default; }
+  #gear .slot.sel { background: var(--yel); box-shadow: 0 0 0 calc(var(--u) * .4) var(--pink); }
+  #gear .slot .q { position: absolute; right: 3%; bottom: 0; font-family: 'HB'; color: #8a80a0; font-size: calc(var(--u) * 1.4); }
+  #gear .info { min-height: calc(var(--u) * 7.5); font-size: calc(var(--u) * 1.45); line-height: 1.35; border-top: calc(var(--u) * .25) dashed var(--ink); padding-top: calc(var(--u) * .9); }
+  #gear .info b { font-family: 'HB'; font-weight: 400; font-size: calc(var(--u) * 1.8); }
+  #gear .acts { display: flex; justify-content: space-between; margin-top: calc(var(--u) * 1.2); }
+
+  /* ---------- газета ---------- */
+  #paper { background: #1a1424; }
+  #paper .sheet { position: absolute; inset: calc(var(--u) * 1.2); background: var(--paper); border: calc(var(--u) * .45) solid var(--ink); color: var(--ink); overflow: hidden; }
+  #paper .mast { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--u) * 5.2); background: var(--ink); color: var(--paper); display: flex; align-items: center;
+                 justify-content: space-between; padding: 0 calc(var(--u) * 2); font-family: 'HB'; font-size: calc(var(--u) * 2.6); letter-spacing: .05em; }
+  #paper .mast small { font-family: 'HBR'; font-size: calc(var(--u) * 1.2); opacity: .8; letter-spacing: 0; }
+  #paper .hero { position: absolute; left: calc(var(--u) * -1); bottom: 0; height: calc(var(--u) * 47); z-index: 3; pointer-events: none; }
+  #paper .head { position: absolute; left: calc(var(--u) * 2); top: calc(var(--u) * 6.4); font-family: 'HB'; font-size: calc(var(--u) * 3.7); line-height: .9; transform: rotate(-3deg);
+                 color: var(--yel); -webkit-text-stroke: calc(var(--u) * .25) var(--ink); text-shadow: calc(var(--u) * .45) calc(var(--u) * .45) 0 var(--ink); z-index: 4; }
+  #paper .grid { position: absolute; left: calc(var(--u) * 31); right: calc(var(--u) * 1.4); top: calc(var(--u) * 6.6); bottom: calc(var(--u) * 6.6); display: grid;
+                 grid-template-columns: 1.45fr 1fr; grid-template-rows: repeat(3, 1fr); gap: calc(var(--u) * 1.2); }
+  #paper .rnd { position: relative; border: calc(var(--u) * .4) solid var(--ink); background: #2b2238; overflow: hidden; transform: rotate(var(--r, 0deg)); cursor: pointer; }
+  #paper .rnd img, #paper .rnd video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #paper .rnd .lbl { position: absolute; left: calc(var(--u) * .8); top: calc(var(--u) * .8); z-index: 2; }
+  #paper .rnd .nm { position: absolute; left: calc(var(--u) * .8); top: calc(var(--u) * 4.4); z-index: 2; background: #fff; max-width: 70%; font-size: calc(var(--u) * 1.5); }
+  #paper .rnd .st { position: absolute; right: calc(var(--u) * .8); bottom: calc(var(--u) * .8); z-index: 2; }
+  #paper .rnd .boom { position: absolute; right: calc(var(--u) * 1); top: calc(var(--u) * .8); z-index: 2; font-family: 'HB'; font-size: calc(var(--u) * 2.6); color: var(--ink);
+                      background: var(--yel); padding: calc(var(--u) * .4) calc(var(--u) * 1); border: calc(var(--u) * .3) solid var(--ink); transform: rotate(6deg); }
+  #paper .rnd.locked { cursor: default; }
+  #paper .rnd.locked img { filter: brightness(0) saturate(0); opacity: .55; }
+  #paper .rnd .lockq { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'HB'; font-size: calc(var(--u) * 7); color: rgba(255,255,255,.18); }
+  #paper .foot { position: absolute; right: calc(var(--u) * 1.4); bottom: calc(var(--u) * .9); display: flex; gap: calc(var(--u) * 1); align-items: center; }
+  #paper .tbc { font-family: 'HB'; font-size: calc(var(--u) * 1.8); background: var(--yel); padding: calc(var(--u) * .4) calc(var(--u) * 1); border: calc(var(--u) * .3) solid var(--ink); }
+
+  /* ---------- пауза, приёмы, итог ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(10,8,14,.78); display: none; z-index: 30; align-items: center; justify-content: center; }
+  .modal.on { display: flex; }
+  .card { background: var(--paper); color: var(--ink); border: calc(var(--u) * .45) solid var(--ink); box-shadow: calc(var(--u) * .9) calc(var(--u) * .9) 0 #000;
+          padding: calc(var(--u) * 2.2) calc(var(--u) * 2.8); min-width: calc(var(--u) * 40); max-width: calc(var(--u) * 82); max-height: calc(var(--u) * 50); overflow: auto; }
+  .card h2 { font-family: 'HB'; font-weight: 400; margin: 0 0 calc(var(--u) * 1.2); font-size: calc(var(--u) * 3.4); text-transform: uppercase; }
+  .card .row { display: flex; gap: calc(var(--u) * 1.2); flex-wrap: wrap; margin-top: calc(var(--u) * 1.2); }
+  .card table { border-collapse: collapse; width: 100%; font-size: calc(var(--u) * 1.45); }
+  .card td { padding: calc(var(--u) * .45) calc(var(--u) * .7); border-bottom: 1px solid rgba(0,0,0,.15); vertical-align: top; }
+  .card td:first-child { font-family: 'HB'; white-space: nowrap; }
+  .card .k { display: inline-block; background: var(--ink); color: #fff; padding: 0 calc(var(--u) * .5); margin: 0 1px; font-family: 'HB'; font-size: .9em; }
+  .opt { display: flex; align-items: center; justify-content: space-between; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 1.8); margin: calc(var(--u) * .9) 0; }
+  .tog { width: calc(var(--u) * 6); height: calc(var(--u) * 3); border: calc(var(--u) * .3) solid var(--ink); background: #ddd; position: relative; cursor: pointer; }
+  .tog::after { content: ''; position: absolute; top: 8%; left: 6%; width: 42%; height: 84%; background: var(--ink); transition: left .12s; }
+  .tog.on { background: var(--yel); } .tog.on::after { left: 52%; }
+  #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 50; transition: opacity .35s; }
+  #fade.on { opacity: 1; }
+  #load { position: fixed; inset: 0; z-index: 60; background: #121014; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; font-family: 'HB'; }
+  #load .bar { width: 40vw; height: 2vh; border: 3px solid #fff; } #load .bar i { display: block; height: 100%; width: 0; background: var(--yel); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="menu" class="scr">
+  <video class="cover" id="coverVid" muted loop playsinline preload="auto"></video>
+  <img class="cover" id="coverImg" alt="">
+  <div class="shade"></div>
+  <div class="col">
+    <img class="logo" id="logoImg" alt="" style="display:none">
+    <div class="logotxt" id="logoTxt">HERO<b>BREAKER</b><small>КОМИКС-БИТЕМАП</small></div>
+    <div class="btn big" id="bPlay"><span>Начать историю</span><span class="ic">▶</span></div>
+    <div class="btn" id="bCont"><span class="ic">⏵</span><span>Продолжить</span></div>
+    <div class="btn" id="bPaper"><span class="ic">📰</span><span>Газета · главы</span></div>
+    <div class="btn" id="bGear"><span class="ic">🧥</span><span>Гардероб</span></div>
+    <div class="sub"><div class="btn" id="bMoves">Приёмы</div><div class="btn" id="bSet">Настройки</div></div>
+  </div>
+  <div class="balloon say" id="menuSay">Кто тут следующий?</div>
+  <div class="corner"><div class="btn" id="bSnd">🔊</div></div>
+  <div class="ver" id="ver"></div>
+</div>
+
+<div id="gear" class="scr">
+  <img class="room" id="roomImg" alt="">
+  <div class="title cap" style="font-size:calc(var(--u)*2.6)">Гардероб</div>
+  <canvas id="gearCv" width="680" height="1000"></canvas>
+  <div class="panel halftone">
+    <h3>Блок <span>чем она защищается</span></h3>
+    <div class="slots" id="slotsBlock"></div>
+    <h3>Супер-удар <span>чем бьёт супер I</span></h3>
+    <div class="slots" id="slotsSuper"></div>
+    <div class="info" id="gearInfo"></div>
+    <div class="acts"><div class="btn" id="gBack">← Меню</div><div class="btn big" id="gNext">Дальше →</div></div>
+  </div>
+</div>
+
+<div id="paper" class="scr">
+  <div class="stage">
+    <div class="sheet halftone">
+      <div class="mast"><span>ВЕСТНИК САН-КАПИТАНА</span><small id="paperDate"></small><span>ЭКСТРЕННЫЙ ВЫПУСК</span></div>
+      <div class="head">ГЕРОИ<br>ДОИГРАЛИСЬ!</div>
+      <img class="hero" id="paperHero" alt="">
+      <div class="balloon" style="left:calc(var(--u)*20.5);top:calc(var(--u)*16);z-index:5;font-size:calc(var(--u)*1.35);padding:calc(var(--u)*.8) calc(var(--u)*1.2)">Кто<br>следующий?</div>
+      <div class="grid" id="rounds"></div>
+      <div class="foot"><div class="btn" id="pBack">← Назад</div><div class="tbc">ПРОДОЛЖЕНИЕ СЛЕДУЕТ…</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="modal"><div class="card halftone">
+  <h2>Пауза</h2>
+  <div class="row"><div class="btn big" id="paResume">Дальше ▶</div><div class="btn" id="paMoves">Приёмы</div><div class="btn" id="paRestart">Сначала главы</div><div class="btn pink" id="paMenu">В меню</div></div>
+</div></div>
+
+<div id="moves" class="modal"><div class="card halftone">
+  <h2>Приёмы Кэт</h2>
+  <table id="movesTbl"></table>
+  <div class="row"><div class="btn big" id="mvClose">Понятно</div></div>
+</div></div>
+
+<div id="sets" class="modal"><div class="card halftone">
+  <h2>Настройки</h2>
+  <div class="opt">Звуки ударов <div class="tog" data-k="sfx"></div></div>
+  <div class="opt">Музыка <div class="tog" data-k="music"></div></div>
+  <div class="opt">Голоса <div class="tog" data-k="voice"></div></div>
+  <div class="opt">Тряска экрана <div class="tog" data-k="shake"></div></div>
+  <div class="row"><div class="btn big" id="stClose">Готово</div><div class="btn pink" id="stReset">Стереть прогресс</div></div>
+</div></div>
+
+<div id="result" class="modal"><div class="card halftone" style="text-align:center">
+  <h2 id="rsTitle">Глава пройдена!</h2>
+  <div id="rsBody" style="font-size:calc(var(--u)*1.8);line-height:1.4"></div>
+  <div class="row" style="justify-content:center"><div class="btn big" id="rsOk">В газету ▶</div></div>
+</div></div>
+
+<div id="fade"></div>
+<div id="load"><div style="font-size:5vh">HERO <span style="color:#ff2e7e">BREAKER</span></div><div class="bar"><i id="loadBar"></i></div><div id="loadTxt" style="font-family:'HBR';font-size:2vh;opacity:.7">загрузка…</div></div>
+<div id="rot">Поверните телефон горизонтально ↻</div>
+<script src="game.js?v=v11-12030306"></script>
+<script src="qa.js?v=v11-12030306"></script>
+</body>
+</html>
